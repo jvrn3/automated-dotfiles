@@ -1,0 +1,13 @@
+---
+- name: Configure git identity
+  community.general.git_config:
+    name: "{{ item.name }}"
+    value: "{{ item.value }}"
+    scope: global
+  become: false
+  loop:
+    - { name: user.name, value: "{{ git_user_name }}" }
+    - { name: user.email, value: "{{ git_user_email }}" }
+    - { name: core.editor, value: nvim }
+    - { name: pull.rebase, value: "true" }
+    - { name: init.defaultBranch, value: main }

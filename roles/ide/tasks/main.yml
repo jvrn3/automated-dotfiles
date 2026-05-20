@@ -1,0 +1,12 @@
+- name: Download JetBrains Toolbox
+  ansible.builtin.get_url:
+    url: https://download.jetbrains.com/toolbox/jetbrains-toolbox-latest.tar.gz
+    dest: /tmp/jetbrains-toolbox.tar.gz
+    mode: '0644'
+
+- name: Extract JetBrains Toolbox
+  ansible.builtin.unarchive:
+    src: /tmp/jetbrains-toolbox.tar.gz
+    dest: /opt/
+    remote_src: yes
+  become: true

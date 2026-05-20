@@ -1,0 +1,13 @@
+---
+- name: Configure personal Linux machines
+  hosts: all
+  become: true
+
+  roles:
+    - packages
+    - shell
+    - dotfiles
+    - fonts
+    - git
+    - apps
+    - services

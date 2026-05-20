@@ -1,0 +1,68 @@
+---
+
+- name: Check if SDKMAN is installed
+  ansible.builtin.stat:
+    path: "/home/{{ ansible_user }}/.sdkman/bin/sdkman-init.sh"
+  register: sdkman_stat
+  
+- name: Debug paths
+  ansible.builtin.debug:
+    msg:
+      - "ansible_user_dir: {{ ansible_user_dir }}"
+      - "ansible_env.HOME: {{ ansible_env.HOME }}"
+      - "ansible_user: {{ ansible_user }}"
+
+  
+- name: Verify SDKMAN installation
+  ansible.builtin.shell: |
+    source "/home/{{ ansible_user }}/.sdkman/bin/sdkman-init.sh" && sdk version
+  args:
+    executable: /bin/bash
+  become: false
+  register: sdkman_version
+  changed_when: false
+  when: sdkman_stat.stat.exists
+    
+- name: SDKMan | Display SDKMAN version
+  ansible.builtin.debug:
+    msg: "SDKMAN version: {{ sdkman_version.stdout }}"
+  when: sdkman_stat.stat.exists
+  become: false
+
+- name: SDKMan | Install SDKMAN
+  shell: |
+    curl -s "https://get.sdkman.io" | bash
+    source "/home/{{ ansible_user }}/.sdkman/bin/sdkman-init.sh"
+  args:
+    creates: "/home/{{ ansible_user }}/.sdkman/bin/sdkman-init.sh"
+  become: false
+  when: not sdkman_stat.stat.exists
+
+- name: SDKMan | Install Java 11 via SDKMAN
+  shell: |
+    source "/home/{{ ansible_user }}/.sdkman/bin/sdkman-init.sh"
+    sdk install java 11.0.24-amzn
+  args:
+    executable: /bin/bash
+  become: false
+  register: java11_install
+  changed_when: false
+
+- name: Install Java 25 via SDKMAN
+  shell: |
+    source "/home/{{ ansible_user }}/.sdkman/bin/sdkman-init.sh"
+    sdk install java 25.0.1-tem
+  args:
+    executable: /bin/bash
+  become: false
+  register: java25_install
+  changed_when: false
+
+- name: Set Java 11 as default via SDKMAN
+  shell: |
+    source "/home/{{ ansible_user }}/.sdkman/bin/sdkman-init.sh"
+    sdk default java 11.0.24-amzn
+  args:
+    executable: /bin/bash
+  become: false
+  changed_when: false

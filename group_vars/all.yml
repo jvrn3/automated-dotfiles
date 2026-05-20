@@ -14,6 +14,7 @@ base_packages:
   - unzip
   - build-essential
   - python3-pip
+  - zip
 
 git_user_name: "João Vitor"
 git_user_email: "joao.neto@starian.com"

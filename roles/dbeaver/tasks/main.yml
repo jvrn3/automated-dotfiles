@@ -1,0 +1,32 @@
+---
+- name: DBeaver | Download DBeaver GPG key
+  become: true
+  ansible.builtin.get_url:
+    url: https://dbeaver.io/debs/dbeaver.gpg.key
+    dest: /tmp/dbeaver.gpg.key
+    mode: '0644'
+
+- name: Dbeaver | Add DBeaver GPG key
+  become: true
+  ansible.builtin.shell: |
+    gpg --dearmor -o /usr/share/keyrings/dbeaver.gpg.key /tmp/dbeaver.gpg.key
+  args:
+    creates: /usr/share/keyrings/dbeaver.gpg.key
+
+- name: Dbeaver |  Add DBeaver repository
+  become: true
+  ansible.builtin.copy:
+    content: "deb [signed-by=/usr/share/keyrings/dbeaver.gpg.key] https://dbeaver.io/debs/dbeaver-ce /"
+    dest: /etc/apt/sources.list.d/dbeaver.list
+    mode: '0644'
+
+- name: Dbeaver | Update apt cache
+  become: true
+  ansible.builtin.apt:
+    update_cache: yes
+
+- name: DBeaver | Install DBeaver
+  become: true
+  ansible.builtin.apt:
+    name: dbeaver-ce
+    state: present

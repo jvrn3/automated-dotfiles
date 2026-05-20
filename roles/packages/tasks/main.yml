@@ -10,3 +10,9 @@
     name: "{{ base_packages }}"
     state: present
   when: ansible_os_family == "Debian"
+  register: packages_install
+
+- name: Verify packages are installed
+  ansible.builtin.assert:
+    that:
+      - packages_install is succeeded

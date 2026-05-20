@@ -1,0 +1,32 @@
+---
+
+- name: LazyGit | Get version
+  ansible.builtin.uri:
+    url: https://api.github.com/repos/jesseduffield/lazygit/releases/latest
+    return_content: true
+  register: lazygit_release
+    
+- name: LazyGit | Set lazygit version
+  ansible.builtin.set_fact:
+    lazygit_version: "{{ lazygit_release.json.tag_name | regex_replace('^v', '') }}"
+    lazygit_arch: "{{ 'arm64' if ansible_architecture == 'aarch64' else 'amd64' }}"
+    
+- name: LazyGit | Download
+  ansible.builtin.get_url:
+    url: "https://github.com/jesseduffield/lazygit/releases/download/v{{ lazygit_version }}/lazygit_{{ lazygit_version }}_Linux_{{ lazygit_arch }}.tar.gz"
+    dest: /tmp/lazygit.tar.gz
+    mode: '0644'
+    
+- name: Lazygit | Extract lazygit
+  ansible.builtin.unarchive:
+    src: /tmp/lazygit.tar.gz
+    dest: /tmp/
+    remote_src: yes
+
+- name: Lazygit | Install lazygit
+  become: true
+  ansible.builtin.copy:
+    src: /tmp/lazygit
+    dest: /usr/local/bin/lazygit
+    mode: '0755'
+    remote_src: yes
