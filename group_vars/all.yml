@@ -1,0 +1,19 @@
+base_packages:
+  - fish
+  - git
+  - curl
+  - wget
+  - neovim
+  - tmux
+  - htop
+  - ripgrep
+  - fd-find
+  - bat
+  - fzf
+  - tree
+  - unzip
+  - build-essential
+  - python3-pip
+
+git_user_name: "João Vitor"
+git_user_email: "joao.neto@starian.com"

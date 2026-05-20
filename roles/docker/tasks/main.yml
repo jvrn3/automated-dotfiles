@@ -1,0 +1,68 @@
+---
+- name: Docker | Install Docker dependencies
+  become: true
+  ansible.builtin.package:
+    name:
+      - apt-transport-https
+      - ca-certificates
+      - curl
+      - gnupg
+      - lsb-release
+    state: present
+
+- name: Docker | Add Docker GPG key
+  become: true
+  ansible.builtin.apt_key:
+    url: https://download.docker.com/linux/ubuntu/gpg
+    state: present
+
+- name: Docker | Add Docker repository
+  become: true
+  ansible.builtin.apt_repository:
+    repo: "deb [arch=amd64] https://download.docker.com/linux/ubuntu {{ ansible_lsb.codename }} stable"
+    state: present
+
+- name: Docker | Install Docker
+  become: true
+  ansible.builtin.package:
+    name:
+      - docker-ce
+      - docker-ce-cli
+      - containerd.io
+      - docker-buildx-plugin
+      - docker-compose-plugin
+    state: present
+    update_cache: yes
+  register: docker_install
+
+- name: Docker | Start and enable Docker service
+  become: true
+  ansible.builtin.service:
+    name: docker
+    state: started
+    enabled: yes
+
+- name: Docker | Add user to docker group
+  become: true
+  ansible.builtin.user:
+    name: "{{ ansible_user }}"
+    groups: docker
+    append: yes
+  register: docker_group_add
+
+- name: Docker | Install Docker Python SDK
+  become: true
+  ansible.builtin.pip:
+    name: docker
+    state: present
+
+
+- name: Docker | Installation complete
+  ansible.builtin.debug:
+    msg:
+      - "Docker installation status:"
+      - "- Docker Engine: {{ '✓ Installed' if docker_install is succeeded else '✗ Failed' }}"
+      - "- User added to docker group: {{ '✓' if docker_group_add is succeeded else '✗' }}"
+      - ""
+      - "NOTE: You may need to log out and back in for group changes to take effect."
+      - "Or run: newgrp docker"
